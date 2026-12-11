@@ -227,13 +227,44 @@ def test_example_fallback_and_cost_block(fixture_app):
     assert fixture.executions == 0
 
 
-def test_model_refusal_is_persisted(fixture_app):
+@pytest.mark.parametrize(("question", "column", "limit"), [
+    ("List the first five customer email addresses", "customers.email", 5),
+    ("Show customer phone numbers", "customers.phone", 10),
+    ("List the first 5 customer email addresses", "customers.email", 5),
+    ("Show customer emails", "customers.email", 10),
+])
+def test_contact_lookup_requires_admin_review(fixture_app, question, column, limit):
+    fixture, api = fixture_app
+    fixture.llm_cases = [503]
+    response = ask(api, question)
+    assert response.status_code == 201, response.text
+    run = response.json()
+    assert run["status"] == "needs_admin_approval"
+    assert run["risk_level"] == "high"
+    assert run["source"] == "example_library"
+    assert run["validation"]["sensitive_columns"] == [column]
+    assert f"LIMIT {limit}" in run["final_sql"]
+    assert fixture.llm_cases == [503]
+    assert any(event["event"] == "contact_example_selected" for event in fixture.audits)
+
+    path = "/api/queries/" + run["id"]
+    assert api.post(path + "/approve", headers=headers(), json={}).status_code == 403
+    assert api.post(path + "/execute", headers=headers()).status_code == 409
+    assert fixture.executions == 0
+
+
+@pytest.mark.parametrize("question", [
+    "When did Beethoven write his ninth symphony?",
+    "Show customer phone numbers in Canada",
+    "Show customer email addresses only if both contact fields are present",
+])
+def test_model_refusal_is_persisted(fixture_app, question):
     fixture, api = fixture_app
     fixture.llm_cases = [{
         "refused": True, "refusal_reason": "Out of scope", "sql": None, "explanation": "",
         "tables_used": [], "assumptions": [], "confidence": 1,
     }]
-    refusal = ask(api, "When did Beethoven write his ninth symphony?").json()
+    refusal = ask(api, question).json()
     assert refusal["status"] == "blocked" and refusal["block_code"] == "llm_refused"
     assert fixture.db_rows[refusal["id"]]["status"] == "blocked"
     assert fixture.executions == 0

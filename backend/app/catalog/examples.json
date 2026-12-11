@@ -88,5 +88,26 @@
     "question": "Median days to resolve tickets by priority",
     "sql": "SELECT priority, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY resolved_at - created_at) AS median_days FROM demo.support_tickets WHERE resolved_at IS NOT NULL GROUP BY priority ORDER BY priority",
     "explanation": "Reference query for “Median days to resolve tickets by priority”"
+  },
+  {
+    "id": "customer-emails-first-five",
+    "question": "List the first five customer email addresses",
+    "contact_lookup_aliases": ["List the first 5 customer email addresses"],
+    "sql": "SELECT email FROM demo.customers ORDER BY id LIMIT 5",
+    "explanation": "Selects email addresses for the first five demo customers by customer ID."
+  },
+  {
+    "id": "customer-emails",
+    "question": "Show customer email addresses",
+    "contact_lookup_aliases": ["Show customer emails", "List customer email addresses", "List customer emails"],
+    "sql": "SELECT email FROM demo.customers ORDER BY id LIMIT 10",
+    "explanation": "Selects up to ten demo customer email addresses in customer ID order."
+  },
+  {
+    "id": "customer-phones",
+    "question": "Show customer phone numbers",
+    "contact_lookup_aliases": ["List customer phone numbers", "Show customer phones", "List customer phones"],
+    "sql": "SELECT phone FROM demo.customers ORDER BY id LIMIT 10",
+    "explanation": "Selects up to ten demo customer phone numbers in customer ID order."
   }
 ]

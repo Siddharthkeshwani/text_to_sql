@@ -18,6 +18,17 @@ def words(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.casefold())
 
 
+def match_contact_lookup(question: str) -> dict | None:
+    normalized = words(question)
+    for example in EXAMPLES:
+        aliases = example.get("contact_lookup_aliases")
+        if aliases is not None and any(
+            normalized == words(phrase) for phrase in [example["question"], *aliases]
+        ):
+            return example
+    return None
+
+
 def token_score(a: str, b: str) -> float:
     if a == b or a.rstrip("s") == b.rstrip("s"):
         return 1
@@ -85,7 +96,8 @@ class InProcessRetriever:
         tables = [table for table in CATALOG.tables if table.name in chosen] or CATALOG.tables
         cleaned = " ".join(words(question))
         examples = sorted(
-            [(fuzz.ratio(cleaned, " ".join(words(item["question"]))) / 100, item) for item in EXAMPLES],
+            [(fuzz.ratio(cleaned, " ".join(words(item["question"]))) / 100, item)
+             for item in EXAMPLES if "contact_lookup_aliases" not in item],
             key=lambda item: -item[0],
         )[:3]
         return Context(tables, glossary, examples)

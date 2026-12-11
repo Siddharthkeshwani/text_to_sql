@@ -10,7 +10,7 @@ from .query_runs import check_cost, insert_run
 from .rate_limit import audit, spend_llm_call
 from .reviewer import review_sql
 from .risk import score_risk
-from .schema_retriever import retriever, token_score, words
+from .schema_retriever import match_contact_lookup, retriever, token_score, words
 from .sql_guard import validate_sql
 
 REPAIRABLE = {"unknown_column", "unknown_table", "table_declaration_mismatch"}
@@ -61,15 +61,17 @@ async def generate(db, user, client, question: str, started: float, rate_ms: int
         model_index = -1
         model = None
         source = "llm"
-        messages = generation_messages(decision.text, context)
         generation_deadline = deadline - 5
-        for index, candidate in enumerate(MODELS):
-            output = await client.attempt(candidate, messages, GeneratedSQL, generation_deadline, budget, chain)
-            if output is not None:
-                model, model_index = candidate, index
-                break
+        contact_example = match_contact_lookup(decision.text)
+        if contact_example is None:
+            messages = generation_messages(decision.text, context)
+            for index, candidate in enumerate(MODELS):
+                output = await client.attempt(candidate, messages, GeneratedSQL, generation_deadline, budget, chain)
+                if output is not None:
+                    model, model_index = candidate, index
+                    break
         if output is None:
-            example = match_example(decision.text, context)
+            example = contact_example or match_example(decision.text, context)
             if example is None:
                 step("llm_generation", when, False, "The generation models were unavailable.")
                 raise AppError("llm_unavailable", "SQL generation is temporarily unavailable. Try again.", 503)
@@ -146,7 +148,8 @@ async def generate(db, user, client, question: str, started: float, rate_ms: int
     try:
         async with asyncio.timeout(deadline - monotonic()):
             if len(chain) > 1 or values.get("source") == "example_library":
-                await audit(db, user.id, "llm_fallback", attempts=serialized, source=values.get("source", "llm"))
+                event = "llm_fallback" if chain else "contact_example_selected"
+                await audit(db, user.id, event, attempts=serialized, source=values.get("source", "llm"))
             row = await insert_run(db, user, {
                 **values, "fallback_chain": serialized,
                 "pipeline": [value.model_dump(mode="json") for value in steps],
