@@ -1,7 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
-    "frontend": { "root": "frontend/", "framework": "vite" },
+    "frontend": {
+      "root": "frontend/",
+      "framework": "vite",
+      "rewrites": [{ "source": "/(login|history|schema|review)", "destination": "/index.html" }]
+    },
     "backend": {
       "root": "backend/",
       "framework": "fastapi",
@@ -11,7 +15,6 @@
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "backend" } },
-    { "source": "/(login|history|schema|review)", "destination": { "service": "frontend", "path": "/index.html" } },
     { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]
 }
