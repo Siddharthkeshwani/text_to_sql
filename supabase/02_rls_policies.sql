@@ -42,18 +42,15 @@ create policy runs_read on public.query_runs for select to authenticated
 using (user_id = (select auth.uid()) or (select public.askdb_is_admin()));
 
 drop policy if exists runs_insert on public.query_runs;
-create policy runs_insert on public.query_runs for insert to authenticated
-with check (user_id = (select auth.uid()));
 drop policy if exists runs_update on public.query_runs;
-create policy runs_update on public.query_runs for update to authenticated
-using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 revoke all on public.profiles, public.query_runs, public.rate_limits, public.audit_log
 from public, anon, authenticated, askdb_reader;
 grant select on public.profiles, public.query_runs to authenticated;
 -- Writes go through the API so browser credentials cannot change approval state.
-grant select, insert, update, delete on public.profiles, public.query_runs,
-    public.rate_limits, public.audit_log to service_role;
+grant select, insert, update, delete on public.profiles, public.query_runs, public.rate_limits to service_role;
+revoke all on public.audit_log from service_role;
+grant select, insert on public.audit_log to service_role;
 
 create or replace function public.run_readonly_query(
     p_sql text, p_max_rows int default 200, p_timeout_ms int default 3000
@@ -154,7 +151,7 @@ begin
 end
 $fn$;
 
-revoke all on function public.askdb_touch(), public.askdb_touch_run(), public.askdb_create_profile(),
+revoke all on function public.askdb_touch(), public.askdb_touch_run(),
     public.askdb_audit_run(), public.askdb_is_admin()
 from public, anon, authenticated;
 grant execute on function public.askdb_is_admin() to authenticated;

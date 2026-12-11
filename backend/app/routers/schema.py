@@ -21,7 +21,7 @@ async def search(
     q: Annotated[str, Query(max_length=200)] = "",
     kind: Kind | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
-    offset: Annotated[int, Query(ge=0)] = 0,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ):
     matches = retriever.search(q.strip(), kind)
     return Page[SearchItem](

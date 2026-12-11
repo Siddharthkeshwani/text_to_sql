@@ -63,17 +63,26 @@ The `.env.example` files contain placeholders. Copy them to `.env` inside each s
 ### 1. Supabase setup
 
 1. Create or select a Supabase project and use its SQL Editor to run [supabase/schema.sql](supabase/schema.sql) in one paste. Look for 8 categories, 48 products, 400 customers, 3,000 orders, 8,363 order lines and 350 tickets. The verification block catches and reports both rejected statements so the migration can commit. Verify all ten app and demo tables report RLS enabled.
-2. Under **Authentication → Users**, create an analyst and an admin with passwords and auto-confirm enabled. Keep their credentials out of Git.
-3. Promote the admin with the SQL Editor, substituting the actual email address.
+2. Disable public sign-ups in Supabase Auth. Under **Authentication → Users**, create and confirm the intended analyst and admin accounts. Keep their credentials out of Git.
+3. Use the SQL Editor to enroll the two accounts by their Auth user IDs and promote the intended admin.
 
 ```sql
-update public.profiles set role = 'admin' where email = '<ADMIN_EMAIL>';
+insert into public.profiles (id, email, full_name)
+select id, email, raw_user_meta_data->>'full_name'
+from auth.users
+where id in ('<ANALYST_AUTH_UUID>'::uuid, '<ADMIN_AUTH_UUID>'::uuid)
+  and email is not null
+on conflict (id) do nothing;
+
+update public.profiles set role = 'admin' where id = '<ADMIN_AUTH_UUID>'::uuid;
 ```
 
 4. Under **Authentication → URL Configuration**, enter the Vercel site URL and add the same origin and `http://localhost:5173` to the redirect allowlist. Leave `demo` out of the Data API’s exposed schemas.
 5. Create a key in the Groq console and set the configured models’ project permissions. [Groq API keys](https://console.groq.com/keys)
 
 To regenerate the one-paste file after a SQL change, run `python scripts/build_schema_sql.py` from the repository root.
+
+For an existing project, use [supabase/security_hardening.sql](supabase/security_hardening.sql) and the [deployment checklist](audit/DEPLOY_CHECKLIST.md). Existing workspace profiles are retained.
 
 ### 2. Local run
 

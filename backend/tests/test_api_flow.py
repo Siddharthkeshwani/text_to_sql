@@ -167,7 +167,7 @@ def test_escalation_and_access(fixture_app):
     assert response.status_code == 201, response.text
     path = "/api/queries/" + response.json()["id"]
     assert api.get(path).json()["error"]["code"] == "missing_token"
-    assert api.get(path, headers=headers(OTHER)).status_code == 403
+    assert api.get(path, headers=headers(OTHER)).status_code == 404
     edited = api.post(path + "/approve", headers=headers(), json={
         "edited_sql": "SELECT phone FROM demo.customers LIMIT 5",
     })

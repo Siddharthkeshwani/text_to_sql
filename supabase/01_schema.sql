@@ -138,25 +138,9 @@ drop trigger if exists query_runs_touch on public.query_runs;
 create trigger query_runs_touch before update on public.query_runs
 for each row execute function public.askdb_touch_run();
 
-create or replace function public.askdb_create_profile() returns trigger
-language plpgsql security definer set search_path = pg_catalog as $fn$
-begin
-    insert into public.profiles(id, email, full_name)
-    values (new.id, coalesce(new.email, ''), new.raw_user_meta_data->>'full_name')
-    on conflict (id) do nothing;
-    return new;
-end
-$fn$;
+-- Supabase Auth accounts require an explicit workspace profile.
 drop trigger if exists askdb_new_user on auth.users;
-create trigger askdb_new_user after insert on auth.users
-for each row execute function public.askdb_create_profile();
-
-insert into public.profiles(id, email, full_name)
-select id, coalesce(email, ''), raw_user_meta_data->>'full_name' from auth.users
-on conflict (id) do nothing;
-
--- Promote one existing user in the SQL Editor.
--- update public.profiles set role = 'admin' where email = '<ADMIN_EMAIL>';
+drop function if exists public.askdb_create_profile();
 
 create or replace function public.askdb_audit_run() returns trigger
 language plpgsql security definer set search_path = pg_catalog as $fn$

@@ -25,14 +25,13 @@ async def insert_run(db, user: Principal, values: dict) -> dict:
 
 
 async def get_run(db, user: Principal, query_id: UUID) -> dict:
-    response = await db.table("query_runs").select("*").eq("id", str(query_id)).limit(1).execute()
+    query = db.table("query_runs").select("*").eq("id", str(query_id))
+    if user.role != "admin":
+        query = query.eq("user_id", str(user.id))
+    response = await query.limit(1).execute()
     if not response.data:
         raise AppError("not_found", "This query could not be found.", 404)
-    run = response.data[0]
-    if user.role != "admin" and run["user_id"] != str(user.id):
-        log("query_access_denied", query_id=str(query_id))
-        raise AppError("forbidden", "You cannot access this query.", 403)
-    return run
+    return response.data[0]
 
 
 async def list_runs(db, user, limit, offset, q, status, sort, order, scope):
