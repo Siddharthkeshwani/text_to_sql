@@ -1,0 +1,92 @@
+[
+  {
+    "id": "delivered",
+    "question": "How many orders were delivered?",
+    "sql": "SELECT COUNT(*) AS delivered_orders FROM demo.orders WHERE status = 'delivered'",
+    "explanation": "Reference query for “How many orders were delivered?”"
+  },
+  {
+    "id": "category-revenue",
+    "question": "Top 5 categories by revenue in 2026",
+    "sql": "SELECT c.name AS category, ROUND(SUM(i.quantity * i.unit_price * (1 - o.discount_pct / 100)), 2) AS revenue FROM demo.orders o JOIN demo.order_items i ON i.order_id = o.id JOIN demo.products p ON p.id = i.product_id JOIN demo.categories c ON c.id = p.category_id WHERE o.status IN ('paid', 'shipped', 'delivered') AND o.order_date >= DATE '2026-01-01' AND o.order_date < DATE '2027-01-01' GROUP BY c.name ORDER BY revenue DESC, category LIMIT 5",
+    "explanation": "Reference query for “Top 5 categories by revenue in 2026”"
+  },
+  {
+    "id": "monthly",
+    "question": "Show monthly revenue in 2026",
+    "sql": "SELECT DATE_TRUNC('month', o.order_date) AS month, ROUND(SUM(i.quantity * i.unit_price * (1 - o.discount_pct / 100)), 2) AS revenue FROM demo.orders o JOIN demo.order_items i ON i.order_id = o.id WHERE o.status IN ('paid', 'shipped', 'delivered') AND o.order_date >= DATE '2026-01-01' GROUP BY 1 ORDER BY 1",
+    "explanation": "Reference query for “Show monthly revenue in 2026”"
+  },
+  {
+    "id": "aov",
+    "question": "What is the average order value by channel?",
+    "sql": "SELECT o.channel, ROUND(SUM(i.quantity * i.unit_price * (1 - o.discount_pct / 100)) / NULLIF(COUNT(DISTINCT o.id), 0), 2) AS aov FROM demo.orders o JOIN demo.order_items i ON i.order_id = o.id WHERE o.status IN ('paid', 'shipped', 'delivered') GROUP BY o.channel ORDER BY o.channel",
+    "explanation": "Reference query for “What is the average order value by channel?”"
+  },
+  {
+    "id": "tickets",
+    "question": "How many support tickets are there by priority?",
+    "sql": "SELECT priority, COUNT(*) AS ticket_count FROM demo.support_tickets GROUP BY priority ORDER BY priority",
+    "explanation": "Reference query for “How many support tickets are there by priority?”"
+  },
+  {
+    "id": "returns",
+    "question": "What is the return rate by shipping country?",
+    "sql": "SELECT shipping_country, ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'returned') / COUNT(*), 2) AS return_rate FROM demo.orders WHERE status IN ('paid', 'shipped', 'delivered', 'returned') GROUP BY shipping_country ORDER BY shipping_country",
+    "explanation": "Reference query for “What is the return rate by shipping country?”"
+  },
+  {
+    "id": "margin",
+    "question": "Show margin by category",
+    "sql": "SELECT c.name AS category, ROUND(SUM(i.quantity * i.unit_price * (1 - o.discount_pct / 100) - i.quantity * p.unit_cost), 2) AS margin FROM demo.orders o JOIN demo.order_items i ON i.order_id = o.id JOIN demo.products p ON p.id = i.product_id JOIN demo.categories c ON c.id = p.category_id WHERE o.status IN ('paid', 'shipped', 'delivered') GROUP BY c.name ORDER BY category",
+    "explanation": "Reference query for “Show margin by category”"
+  },
+  {
+    "id": "top-customers",
+    "question": "Show the top 10 customer IDs by revenue",
+    "sql": "SELECT o.customer_id, ROUND(SUM(i.quantity * i.unit_price * (1 - o.discount_pct / 100)), 2) AS revenue FROM demo.orders o JOIN demo.order_items i ON i.order_id = o.id WHERE o.status IN ('paid', 'shipped', 'delivered') GROUP BY o.customer_id ORDER BY revenue DESC, o.customer_id LIMIT 10",
+    "explanation": "Reference query for “Show the top 10 customer IDs by revenue”"
+  },
+  {
+    "id": "churn",
+    "question": "How many customers have churned?",
+    "sql": "SELECT COUNT(*) AS churned_customers FROM (SELECT o.customer_id FROM demo.orders o WHERE o.status IN ('paid', 'shipped', 'delivered') GROUP BY o.customer_id HAVING MAX(o.order_date) < DATE '2026-09-02') c",
+    "explanation": "Reference query for “How many customers have churned?”"
+  },
+  {
+    "id": "active",
+    "question": "How many active customers are there?",
+    "sql": "SELECT COUNT(DISTINCT o.customer_id) AS active_customers FROM demo.orders o WHERE o.status IN ('paid', 'shipped', 'delivered') AND o.order_date >= DATE '2026-09-02'",
+    "explanation": "Reference query for “How many active customers are there?”"
+  },
+  {
+    "id": "order-status",
+    "question": "Count orders by status",
+    "sql": "SELECT status, COUNT(*) AS order_count FROM demo.orders GROUP BY status ORDER BY status",
+    "explanation": "Reference query for “Count orders by status”"
+  },
+  {
+    "id": "stock",
+    "question": "Which 10 products have the lowest stock?",
+    "sql": "SELECT name, stock_qty FROM demo.products ORDER BY stock_qty, id LIMIT 10",
+    "explanation": "Reference query for “Which 10 products have the lowest stock?”"
+  },
+  {
+    "id": "open",
+    "question": "How many open support tickets are there?",
+    "sql": "SELECT COUNT(*) AS ticket_count FROM demo.support_tickets WHERE status = 'open'",
+    "explanation": "Reference query for “How many open support tickets are there?”"
+  },
+  {
+    "id": "segments",
+    "question": "Count customers by segment",
+    "sql": "SELECT segment, COUNT(*) AS customer_count FROM demo.customers GROUP BY segment ORDER BY segment",
+    "explanation": "Reference query for “Count customers by segment”"
+  },
+  {
+    "id": "resolution",
+    "question": "Median days to resolve tickets by priority",
+    "sql": "SELECT priority, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY resolved_at - created_at) AS median_days FROM demo.support_tickets WHERE resolved_at IS NOT NULL GROUP BY priority ORDER BY priority",
+    "explanation": "Reference query for “Median days to resolve tickets by priority”"
+  }
+]

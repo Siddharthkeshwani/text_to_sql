@@ -1,0 +1,412 @@
+{
+  "tables": [
+    {
+      "name": "categories",
+      "description": "Product categories and hierarchy",
+      "synonyms": [
+        "category",
+        "department"
+      ],
+      "related": [
+        "products"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "description": "Category identifier",
+          "sensitive": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "description": "Category name",
+          "sensitive": false
+        },
+        {
+          "name": "parent_id",
+          "type": "int",
+          "description": "Optional parent category",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "description": "ShopSphere inventory, prices and unit cost",
+      "synonyms": [
+        "inventory",
+        "sku",
+        "merchandise"
+      ],
+      "related": [
+        "categories",
+        "order_items"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "description": "Product identifier",
+          "sensitive": false
+        },
+        {
+          "name": "sku",
+          "type": "text",
+          "description": "Stock keeping unit",
+          "sensitive": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "description": "Product name",
+          "sensitive": false
+        },
+        {
+          "name": "category_id",
+          "type": "int",
+          "description": "References categories.id",
+          "sensitive": false
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric",
+          "description": "Current list price",
+          "sensitive": false
+        },
+        {
+          "name": "unit_cost",
+          "type": "numeric",
+          "description": "Unit cost in USD",
+          "sensitive": false
+        },
+        {
+          "name": "stock_qty",
+          "type": "int",
+          "description": "Stock on hand",
+          "sensitive": false
+        },
+        {
+          "name": "is_active",
+          "type": "bool",
+          "description": "Whether the listing is active",
+          "sensitive": false
+        },
+        {
+          "name": "created_at",
+          "type": "date",
+          "description": "Listing date",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "customers",
+      "description": "Customer directory, geography and segments",
+      "synonyms": [
+        "buyers",
+        "shoppers",
+        "accounts"
+      ],
+      "related": [
+        "orders",
+        "support_tickets"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "description": "Customer identifier",
+          "sensitive": false
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "description": "Customer name",
+          "sensitive": false
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "description": "Email address",
+          "sensitive": true
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "description": "Phone number",
+          "sensitive": true
+        },
+        {
+          "name": "country",
+          "type": "text",
+          "description": "Country (US, UK, India, Germany, Canada)",
+          "sensitive": false
+        },
+        {
+          "name": "city",
+          "type": "text",
+          "description": "Customer city",
+          "sensitive": false
+        },
+        {
+          "name": "segment",
+          "type": "text",
+          "description": "consumer, small_business or enterprise",
+          "sensitive": false
+        },
+        {
+          "name": "signup_date",
+          "type": "date",
+          "description": "Registration date",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "description": "Order dates, delivery statuses, channels and discounts",
+      "synonyms": [
+        "sales",
+        "purchase",
+        "transaction",
+        "delivered"
+      ],
+      "related": [
+        "customers",
+        "order_items",
+        "support_tickets"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "description": "Order identifier",
+          "sensitive": false
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "description": "References customers.id",
+          "sensitive": false
+        },
+        {
+          "name": "order_date",
+          "type": "date",
+          "description": "Date of purchase",
+          "sensitive": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "description": "pending, paid, shipped, delivered, cancelled, returned",
+          "sensitive": false
+        },
+        {
+          "name": "channel",
+          "type": "text",
+          "description": "web, mobile_app or marketplace",
+          "sensitive": false
+        },
+        {
+          "name": "shipping_country",
+          "type": "text",
+          "description": "Destination country",
+          "sensitive": false
+        },
+        {
+          "name": "discount_pct",
+          "type": "numeric",
+          "description": "Percent discount applied to all lines",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "order_items",
+      "description": "Line items with quantities and historical sale prices",
+      "synonyms": [
+        "units",
+        "items",
+        "sales",
+        "revenue"
+      ],
+      "related": [
+        "orders",
+        "products"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "description": "Line identifier",
+          "sensitive": false
+        },
+        {
+          "name": "order_id",
+          "type": "int",
+          "description": "References orders.id",
+          "sensitive": false
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "description": "References products.id",
+          "sensitive": false
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "description": "Number of units purchased",
+          "sensitive": false
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric",
+          "description": "Price per unit at order time in USD",
+          "sensitive": false
+        }
+      ]
+    },
+    {
+      "name": "support_tickets",
+      "description": "Customer support tickets, priority and resolution",
+      "synonyms": [
+        "support",
+        "helpdesk",
+        "cases"
+      ],
+      "related": [
+        "customers",
+        "orders"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "description": "Ticket identifier",
+          "sensitive": false
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "description": "References customers.id",
+          "sensitive": false
+        },
+        {
+          "name": "order_id",
+          "type": "int",
+          "description": "Optional reference to orders.id",
+          "sensitive": false
+        },
+        {
+          "name": "priority",
+          "type": "text",
+          "description": "low, medium, high or urgent",
+          "sensitive": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "description": "open, in_progress, resolved or closed",
+          "sensitive": false
+        },
+        {
+          "name": "created_at",
+          "type": "date",
+          "description": "Ticket opened date",
+          "sensitive": false
+        },
+        {
+          "name": "resolved_at",
+          "type": "date",
+          "description": "Ticket resolution date",
+          "sensitive": false
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "name": "revenue",
+      "description": "Sum quantity × line unit_price × (1 − order discount_pct / 100), paid/shipped/delivered orders only. USD.",
+      "synonyms": [
+        "sales",
+        "net revenue",
+        "turnover"
+      ],
+      "tables": [
+        "orders",
+        "order_items"
+      ]
+    },
+    {
+      "name": "AOV",
+      "description": "Revenue divided by distinct paid/shipped/delivered orders in the group. USD.",
+      "synonyms": [
+        "average order value",
+        "basket size"
+      ],
+      "tables": [
+        "orders",
+        "order_items"
+      ]
+    },
+    {
+      "name": "margin",
+      "description": "Revenue minus quantity × product unit_cost, paid/shipped/delivered orders only. USD.",
+      "synonyms": [
+        "gross profit",
+        "profitability"
+      ],
+      "tables": [
+        "orders",
+        "order_items",
+        "products"
+      ]
+    },
+    {
+      "name": "return rate",
+      "description": "Returned orders divided by paid, shipped, delivered and returned orders, as a percent.",
+      "synonyms": [
+        "returns",
+        "refund rate"
+      ],
+      "tables": [
+        "orders"
+      ]
+    },
+    {
+      "name": "active customer",
+      "description": "Customer with a paid, shipped or delivered order within the last 90 days as of the dataset end, 2026-11-30, unless a date is specified.",
+      "synonyms": [
+        "repeat buyer",
+        "recent customer"
+      ],
+      "tables": [
+        "customers",
+        "orders"
+      ]
+    },
+    {
+      "name": "churn",
+      "description": "Customer with a paid, shipped or delivered order before the last 90 days, with none in that 90-day window as of the dataset end, 2026-11-30, unless specified.",
+      "synonyms": [
+        "lapsed",
+        "churned"
+      ],
+      "tables": [
+        "customers",
+        "orders"
+      ]
+    }
+  ],
+  "sample_questions": [
+    "How many orders were delivered?",
+    "Top 5 categories by revenue in 2026",
+    "Show monthly revenue in 2026",
+    "What is the average order value by channel?",
+    "How many support tickets are there by priority?",
+    "What is the return rate by shipping country?"
+  ]
+}

@@ -1,0 +1,7 @@
+.venv
+node_modules
+.env*
+__pycache__
+backend/tests
+backend/evals
+.local
